@@ -35,6 +35,15 @@ namespace ProjetoSOLID
             IMenuView menuQuartos =
                 new MenuQuartosView();
 
+            IReservaRepository reservaRepository =
+                new ListaReservas();
+
+            IReservaView reservaView =
+                new ReservaView();
+
+            IMenuView menuReservas =
+                new MenuReservasView();
+
             // Controllers
             HospedeController hospedeController =
                 new HospedeController(
@@ -50,17 +59,26 @@ namespace ProjetoSOLID
                     cadastroQuarto
                 );
 
+            ReservaController reservaController =
+                new ReservaController(
+                    hospedeRepository,
+                    quartoRepository,
+                    reservaRepository,
+                    reservaView
+                );
+
             int opcao;
 
             do
             {
-                Console.Clear();
+                if (!Console.IsOutputRedirected)
+                    Console.Clear();
 
                 Console.WriteLine("========== HOTEL ==========");
                 Console.WriteLine();
                 Console.WriteLine("1 - Gerenciar hóspedes");
                 Console.WriteLine("2 - Gerenciar quartos");
-                Console.WriteLine("3 - Reservas (integração futura)");
+                Console.WriteLine("3 - Gerenciar reservas");
                 Console.WriteLine("0 - Sair");
                 Console.WriteLine();
                 Console.Write("Escolha uma opção: ");
@@ -68,12 +86,14 @@ namespace ProjetoSOLID
                 if (!int.TryParse(Console.ReadLine(), out opcao))
                     opcao = -1;
 
-                Console.Clear();
+                if (!Console.IsOutputRedirected)
+                    Console.Clear();
                 switch (opcao)
                 {
                     case 1:
                         MenuHospedes(
                             hospedeController,
+                            reservaController,
                             menuHospedes
                         );
                         break;
@@ -81,15 +101,16 @@ namespace ProjetoSOLID
                     case 2:
                         MenuQuartos(
                             quartoController,
+                            reservaController,
                             menuQuartos
                         );
                         break;
 
                     case 3:
-                        Console.WriteLine(
-                            "O módulo de reservas será integrado posteriormente."
+                        MenuReservas(
+                            reservaController,
+                            menuReservas
                         );
-                        Console.ReadLine();
                         break;
 
                     case 0:
@@ -107,6 +128,7 @@ namespace ProjetoSOLID
 
         static void MenuHospedes(
             HospedeController controller,
+            ReservaController reservaController,
             IMenuView menu)
         {
             int opcao;
@@ -115,7 +137,8 @@ namespace ProjetoSOLID
             {
                 opcao = menu.ExibirMenu();
 
-                Console.Clear();
+                if (!Console.IsOutputRedirected)
+                    Console.Clear();
                 switch (opcao)
                 {
                     case 1:
@@ -123,14 +146,16 @@ namespace ProjetoSOLID
                         break;
 
                     case 2:
-                        Console.Clear();
+                        if (!Console.IsOutputRedirected)
+                            Console.Clear();
                         controller.Listar();
                         Console.WriteLine("\nPressione ENTER para continuar...");
                         Console.ReadLine();
                         break;
 
                     case 3:
-                        Console.Clear();
+                        if (!Console.IsOutputRedirected)
+                            Console.Clear();
                         Console.Write("Informe o ID do hóspede: ");
 
                         if (int.TryParse(Console.ReadLine(), out int idBusca))
@@ -143,7 +168,8 @@ namespace ProjetoSOLID
                         break;
 
                     case 4:
-                        Console.Clear();
+                        if (!Console.IsOutputRedirected)
+                            Console.Clear();
                         Console.Write("Informe o ID do hóspede: ");
 
                         if (int.TryParse(Console.ReadLine(), out int idAtualizar))
@@ -154,13 +180,27 @@ namespace ProjetoSOLID
                         break;
 
                     case 5:
-                        Console.Clear();
+                        if (!Console.IsOutputRedirected)
+                            Console.Clear();
                         Console.Write("Informe o ID do hóspede: ");
 
                         if (int.TryParse(Console.ReadLine(), out int idExcluir))
-                            controller.Remover(idExcluir);
+                        {
+                            if (reservaController.HospedeTemReserva(idExcluir))
+                            {
+                                Console.WriteLine("Não é possível excluir um hóspede associado a uma reserva.");
+                                Console.WriteLine("\nPressione ENTER para continuar...");
+                                Console.ReadLine();
+                            }
+                            else
+                            {
+                                controller.Remover(idExcluir);
+                            }
+                        }
                         else
+                        {
                             Console.WriteLine("ID inválido.");
+                        }
 
                         break;
 
@@ -178,6 +218,7 @@ namespace ProjetoSOLID
 
         static void MenuQuartos(
             QuartoController controller,
+            ReservaController reservaController,
             IMenuView menu)
         {
             int opcao;
@@ -186,7 +227,8 @@ namespace ProjetoSOLID
             {
                 opcao = menu.ExibirMenu();
 
-                Console.Clear();
+                if (!Console.IsOutputRedirected)
+                    Console.Clear();
                 switch (opcao)
                 {
                     case 1:
@@ -194,14 +236,16 @@ namespace ProjetoSOLID
                         break;
 
                     case 2:
-                        Console.Clear();
+                        if (!Console.IsOutputRedirected)
+                            Console.Clear();
                         controller.Listar();
                         Console.WriteLine("\nPressione ENTER para continuar...");
                         Console.ReadLine();
                         break;
 
                     case 3:
-                        Console.Clear();
+                        if (!Console.IsOutputRedirected)
+                            Console.Clear();
                         Console.Write("Informe o ID do quarto: ");
 
                         if (int.TryParse(Console.ReadLine(), out int idBusca))
@@ -214,7 +258,8 @@ namespace ProjetoSOLID
                         break;
 
                     case 4:
-                        Console.Clear();
+                        if (!Console.IsOutputRedirected)
+                            Console.Clear();
                         Console.Write("Informe o ID do quarto: ");
 
                         if (int.TryParse(Console.ReadLine(), out int idAtualizar))
@@ -225,13 +270,27 @@ namespace ProjetoSOLID
                         break;
 
                     case 5:
-                        Console.Clear();
+                        if (!Console.IsOutputRedirected)
+                            Console.Clear();
                         Console.Write("Informe o ID do quarto: ");
 
                         if (int.TryParse(Console.ReadLine(), out int idExcluir))
-                            controller.Remover(idExcluir);
+                        {
+                            if (reservaController.QuartoTemReserva(idExcluir))
+                            {
+                                Console.WriteLine("Não é possível excluir um quarto associado a uma reserva.");
+                                Console.WriteLine("\nPressione ENTER para continuar...");
+                                Console.ReadLine();
+                            }
+                            else
+                            {
+                                controller.Remover(idExcluir);
+                            }
+                        }
                         else
+                        {
                             Console.WriteLine("ID inválido.");
+                        }
 
                         break;
 
@@ -244,6 +303,53 @@ namespace ProjetoSOLID
                         break;
                 }
 
+            } while (opcao != 0);
+        }
+
+        static void MenuReservas(
+            ReservaController controller,
+            IMenuView menu)
+        {
+            int opcao;
+
+            do
+            {
+                opcao = menu.ExibirMenu();
+                if (!Console.IsOutputRedirected)
+                    Console.Clear();
+
+                switch (opcao)
+                {
+                    case 1:
+                        controller.Cadastrar();
+                        break;
+
+                    case 2:
+                        controller.Listar();
+                        break;
+
+                    case 3:
+                        controller.Buscar();
+                        break;
+
+                    case 4:
+                        controller.Cancelar();
+                        break;
+
+                    case 5:
+                        controller.Remover();
+                        break;
+
+                    case 0:
+                        continue;
+
+                    default:
+                        Console.WriteLine("Opção inválida.");
+                        break;
+                }
+
+                Console.WriteLine("\nPressione ENTER para continuar...");
+                Console.ReadLine();
             } while (opcao != 0);
         }
     }
